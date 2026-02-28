@@ -37,33 +37,26 @@ class CategoryTableSeeder extends Seeder
 
         // Menyisipkan kategori ke dalam tabel categories
         foreach ($categories as $category) {
-            // Menyusun nama file gambar yang sesuai dengan kategori
-            $imageName = Str::slug($category) . '.png'; // Asumsi gambar dengan ekstensi .png
-            $sourcePath = $basePath . '\\' . $imageName; // Lokasi gambar di folder Downloads
 
-            // Mengecek apakah gambar ada di folder eksternal
+            $imageName = Str::slug($category) . '.png';
+            $sourcePath = $basePath . '\\' . $imageName;
+
+            $imageUrl = null;
+
             if (File::exists($sourcePath)) {
-                // Membaca konten file untuk menghasilkan hash
                 $fileContents = File::get($sourcePath);
-
-                // Membuat nama file baru dengan hash dari konten gambar
-                $hashedName = hash('sha256', $fileContents) . '.png'; // Menggunakan hash sha256 untuk nama unik
-
-                // Menyalin gambar dengan nama baru ke folder storage/app/public/categories
+                $hashedName = hash('sha256', $fileContents) . '.png';
                 $destinationPath = $publicPath . '\\' . $hashedName;
                 File::copy($sourcePath, $destinationPath);
-
-                // Menyisipkan kategori ke dalam database
-                Category::create([
-                    'name' => $category,
-                    'slug' => Str::slug($category),
-                    'image_url' => 'categories/' . $hashedName, // Path relatif untuk URL gambar
-                ]);
-
-                Log::info('Kategori Berhasil Ditambahkan: ', ['name' => $category, 'image_url' => '/storage/categories/' . $hashedName]);
-            } else {
-                Log::warning('Gambar Tidak Ditemukan: ', ['category' => $category, 'image' => $sourcePath]);
+                $imageUrl = 'categories/' . $hashedName;
             }
+
+            // 🔥 CATEGORY SELALU DIBUAT
+            Category::create([
+                'name' => $category,
+                'slug' => Str::slug($category),
+                'image_url' => $imageUrl,
+            ]);
         }
     }
 }

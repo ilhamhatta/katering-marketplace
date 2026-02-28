@@ -2,15 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
-use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Database\Seeders\CategoryTableSeeder;
 
-use Database\Seeders\MenusTableSeeder;
 use Database\Seeders\TagsTableSeeder;
 use Database\Seeders\UsersTableSeeder;
 use Illuminate\Database\Seeder;
+use App\Models\Menu;
 
 class DatabaseSeeder extends Seeder
 {
@@ -25,7 +23,14 @@ class DatabaseSeeder extends Seeder
             UsersTableSeeder::class,
             CategoryTableSeeder::class,
             TagsTableSeeder::class,
-            MenusTableSeeder::class,
         ]);
+
+        Menu::factory()
+            ->count(50000)
+            ->make()
+            ->chunk(1000)
+            ->each(function ($chunk) {
+                Menu::insert($chunk->toArray());
+            });
     }
 }
