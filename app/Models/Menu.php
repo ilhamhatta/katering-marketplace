@@ -20,6 +20,8 @@ class Menu extends Model
         'is_available'
     ];
 
+    protected $hidden = ['user_id', 'category_id'];
+
     // Relasi dengan User (Merchant)
     public function user()
     {
